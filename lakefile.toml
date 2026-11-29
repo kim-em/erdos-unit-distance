@@ -18,3 +18,9 @@ rev = "v4.32.2"
 
 [[lean_lib]]
 name = "ErdosUnitDistance"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

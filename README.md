@@ -1,5 +1,10 @@
 # The uniform-constant Erdős unit-distance conjecture is false — formalized
 
+> **Status: complete.** This is a finished formalization of Alpöge's disproof.
+> It is verified on **Lean v4.32.2 / Mathlib v4.32.2** (see `lean-toolchain`
+> and `lake-manifest.json`) and is frozen there: it does not track new Lean
+> releases.
+
 A complete, machine-checked Lean 4 formalization of L. Alpöge's one-page
 disproof of the uniform-constant form of Erdős's unit-distance conjecture:
 
@@ -24,7 +29,7 @@ formalized here.)
 
 ## Layout
 
-A single Lake project on **Lean v4.31.0-rc2 / Mathlib master**, with three git
+A single Lake project on **Lean v4.32.2 / Mathlib v4.32.2**, with three git
 dependencies:
 
 - **[Mathlib](https://github.com/leanprover-community/mathlib4)**;
@@ -118,4 +123,4 @@ Formalized 2026-06-11 (one working day) by an orchestrated ensemble —
 Claude (Anthropic), Aristotle (Harmonic), and Codex (OpenAI) — directed
 from a single Claude Code session.  See `formalization.yaml` for details
 and resource usage.  Migrated onto TauCeti and bumped to Lean v4.31.0-rc2
-/ Mathlib master on 2026-06-17.
+/ Mathlib master on 2026-06-17, then to Lean v4.32.2 / Mathlib v4.32.2.

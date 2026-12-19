@@ -1,0 +1,26 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          build: true
+          use-github-cache: true
+      - name: Check axioms
+        run: |
+          printf 'import ErdosUnitDistance\n#print axioms Erdos.erdos_unit_distance_uniform_constant_false\n' > /tmp/axioms.lean
+          lake env lean /tmp/axioms.lean | tee /tmp/axioms.out
+          grep -q "depends on axioms: \[propext, Classical.choice, Quot.sound\]" /tmp/axioms.out

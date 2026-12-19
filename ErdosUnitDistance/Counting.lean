@@ -69,6 +69,5 @@ theorem exists_euclidean_copy (P : Finset ℂ) :
   · convert two_mul_unitDist ( Finset.image ( fun z => complexToPlane z ) P ) using 1;
     refine' Finset.card_bij ( fun pq hpq => ( complexToPlane pq.1, complexToPlane pq.2 ) ) _ _ _ <;> simp +decide;
     · grind;
-    · rintro a b x hx rfl y hy rfl hab h; use x, y; aesop;
 
 end Erdos

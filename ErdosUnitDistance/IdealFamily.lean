@@ -125,8 +125,8 @@ theorem inertia_fixes_gen (g : ℕ) (p : ℕ)
   -- Since $σ • xt = -xt$, we have $σ • xt - xt = -2 * xt$.
   have h_diff : σ • xt - xt = -2 * xt := by
     ext; simp [h_neg, hxt];
-    erw [ show ( algebraMap ( 𝓞 ( Kf g ) ) ( Kf g ) ) ( σ • xt ) = σ ( algebraMap ( 𝓞 ( Kf g ) ) ( Kf g ) xt ) from rfl ] ; norm_num [ h_neg, hxt ] ; ring;
-    norm_cast;
+    push_cast [map_ofNat]; ring_nf; norm_num
+    first | (left; norm_cast) | (left; simp) | (left; rfl)
   -- Since $-2 * xt \in P$, we have $4 * xt^2 \in P$.
   have h_four_xt_sq : 4 * xt^2 ∈ P := by
     have h_four_xt_sq : (-2 * xt) * (-2 * xt) ∈ P := by
@@ -511,7 +511,8 @@ theorem exists_ideal_family (g t : ℕ) (hg : 1 ≤ g) :
   set σ : 𝓞 (Kf g) ≃+* 𝓞 (Kf g) :=
     (ringOfIntegersComplexConj (Kf g)).toRingEquiv with hσdef
   have hσ_eq : ∀ A : Ideal (𝓞 (Kf g)),
-      Ideal.map σ A = Ideal.map (ringOfIntegersComplexConj (Kf g)) A := fun A => rfl
+      (Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) A : Ideal (𝓞 (Kf g))) =
+        Ideal.map (ringOfIntegersComplexConj (Kf g) : 𝓞 (Kf g) →+* 𝓞 (Kf g)) A := fun A => rfl
   set S : Finset (Ideal (𝓞 (Kf g))) :=
     (Finset.range t).biUnion (fun i => primesOverP1 g i) with hSdef
   have hmem : ∀ {i : ℕ} {P : Ideal (𝓞 (Kf g))}, P ∈ primesOverP1 g i →
@@ -526,14 +527,14 @@ theorem exists_ideal_family (g t : ℕ) (hg : 1 ≤ g) :
     exact map_intCast (σ.symm : 𝓞 (Kf g) →+* 𝓞 (Kf g)) n
   have hconj_under : ∀ {i : ℕ} {P : Ideal (𝓞 (Kf g))},
       P ∈ Ideal.primesOver (Ideal.span {(p1 i : ℤ)}) (𝓞 (Kf g)) →
-      Ideal.map σ P ∈ Ideal.primesOver (Ideal.span {(p1 i : ℤ)}) (𝓞 (Kf g)) := by
+      Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) P ∈ Ideal.primesOver (Ideal.span {(p1 i : ℤ)}) (𝓞 (Kf g)) := by
     intro i P hP
     obtain ⟨hPp, hPlies⟩ := hP
     refine ⟨Ideal.map_isPrime_of_equiv σ, ⟨?_⟩⟩
-    have hunder : Ideal.under ℤ (Ideal.map σ P) = Ideal.under ℤ P := by
+    have hunder : Ideal.under ℤ (Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) P) = Ideal.under ℤ P := by
       ext n
       simp only [Ideal.mem_comap]
-      rw [← Ideal.comap_symm, Ideal.mem_comap, hσ_fix]
+      rw [← Ideal.comap_symm, Ideal.mem_comap, RingHom.coe_coe, hσ_fix]
     rw [hunder]
     exact hPlies.over
   have hdisj : ∀ i ∈ Finset.range t, ∀ j ∈ Finset.range t, i ≠ j →
@@ -561,7 +562,7 @@ theorem exists_ideal_family (g t : ℕ) (hg : 1 ≤ g) :
     obtain ⟨hpz, hp0, _, hpmax, _⟩ := p_prime_facts (p1_spec i).1 (p1_spec i).2
     haveI := (hmem hPi).2
     exact Ideal.ne_bot_of_liesOver_of_ne_bot hp0 P
-  have hSinv : ∀ P ∈ S, Ideal.map σ P ∈ S := by
+  have hSinv : ∀ P ∈ S, Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) P ∈ S := by
     intro P hP
     obtain ⟨i, hi, hPi⟩ := Finset.mem_biUnion.mp hP
     refine Finset.mem_biUnion.mpr ⟨i, hi, ?_⟩
@@ -585,12 +586,13 @@ theorem exists_ideal_family (g t : ℕ) (hg : 1 ≤ g) :
     apply σ.injective
     rw [RingEquiv.apply_symm_apply]
     exact (hcc y).symm
-  have hSinvol : ∀ P ∈ S, Ideal.map σ (Ideal.map σ P) = P := by
+  have hSinvol : ∀ P ∈ S, Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) (Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) P) = P := by
     intro P _
     ext x
     rw [← Ideal.comap_symm, ← Ideal.comap_symm, Ideal.mem_comap, Ideal.mem_comap]
+    simp only [RingHom.coe_coe]
     rw [hsymm_self, hsymm_self, hcc x]
-  have hSfree : ∀ P ∈ S, Ideal.map σ P ≠ P := by
+  have hSfree : ∀ P ∈ S, Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) P ≠ P := by
     intro P hP
     obtain ⟨i, hi, hPi⟩ := Finset.mem_biUnion.mp hP
     rw [hσ_eq]
@@ -599,7 +601,7 @@ theorem exists_ideal_family (g t : ℕ) (hg : 1 ≤ g) :
   -- conjugate-transversal construction directly.
   obtain ⟨G, hGcard, hGprod⟩ : ∃ G : Finset (Ideal (𝓞 (Kf g))),
       2 ^ (S.card / 2) ≤ G.card ∧
-        ∀ A ∈ G, A * Ideal.map σ A = ∏ p ∈ S, p := by
+        ∀ A ∈ G, A * Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) A = ∏ p ∈ S, p := by
     set f : {p // p ∈ S} → IsDedekindDomain.HeightOneSpectrum (𝓞 (Kf g)) :=
       fun x => ⟨x.1, hSprime x.1 x.2, hSne x.1 x.2⟩ with hf
     have hfinj : Function.Injective f := fun x y h =>
@@ -608,8 +610,11 @@ theorem exists_ideal_family (g t : ℕ) (hg : 1 ≤ g) :
       S.attach.image f with hS'
     have hEqIdeal : ∀ q : IsDedekindDomain.HeightOneSpectrum (𝓞 (Kf g)),
         (IsDedekindDomain.HeightOneSpectrum.equivOfRingEquiv σ q).asIdeal
-          = Ideal.map σ q.asIdeal := by
-      intro q; ext x; simp [IsDedekindDomain.HeightOneSpectrum.equivOfRingEquiv]
+          = Ideal.map (σ : 𝓞 (Kf g) →+* 𝓞 (Kf g)) q.asIdeal := by
+      intro q; ext x
+      simp [IsDedekindDomain.HeightOneSpectrum.equivOfRingEquiv]
+      rw [← Ideal.comap_symm]
+      first | rfl | simp
     have hmem : ∀ q, q ∈ S' ↔ q.asIdeal ∈ S := by
       intro q
       rw [hS', Finset.mem_image]

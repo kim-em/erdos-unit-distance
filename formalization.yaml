@@ -10,7 +10,7 @@ result:
     bound ν(n) ≤ n^(1 + C/log log n) for an absolute constant C.)
   axioms: [propext, Classical.choice, Quot.sound]
   sorries: 0
-  lean_toolchain: leanprover/lean4:v4.31.0-rc2   # rc2 / Mathlib master (since 2026-06-17)
+  lean_toolchain: leanprover/lean4:v4.37.1   # Mathlib v4.37.1, TauCeti v4.37.0 (since 2026-12-19)
   note: >
     Strictly weaker than the lean-eval problem
     erdos_unit_distance_conjecture_false (fixed power gain n^(1+δ),

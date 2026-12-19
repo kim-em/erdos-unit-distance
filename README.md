@@ -1,9 +1,8 @@
 # The uniform-constant Erdős unit-distance conjecture is false — formalized
 
 > **Status: complete.** This is a finished formalization of Alpöge's disproof.
-> It is verified on **Lean v4.32.2 / Mathlib v4.32.2** (see `lean-toolchain`
-> and `lake-manifest.json`) and is frozen there: it does not track new Lean
-> releases.
+> It is kept building on current stable Lean releases; see
+> [Lean toolchain](#lean-toolchain) below.
 
 A complete, machine-checked Lean 4 formalization of L. Alpöge's one-page
 disproof of the uniform-constant form of Erdős's unit-distance conjecture:
@@ -29,12 +28,15 @@ formalized here.)
 
 ## Layout
 
-A single Lake project on **Lean v4.32.2 / Mathlib v4.32.2**, with three git
-dependencies:
+A single Lake project (toolchain in `lean-toolchain`, pins in `lake-manifest.json`),
+with three git dependencies:
 
 - **[Mathlib](https://github.com/leanprover-community/mathlib4)**;
 - **[PrimeNumberTheoremAnd](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd)**,
-  whose sorry-free `chebyshev_asymptotic_pnt` is the only *analytic* input;
+  whose sorry-free `chebyshev_asymptotic_pnt` is the only *analytic* input.
+  While upstream PrimeNumberTheoremAnd lags the Lean release this project is on, it is
+  pinned to a commit on the [kim-em fork](https://github.com/kim-em/PrimeNumberTheoremAnd)
+  that adds only the proof repairs needed to build against the newer Mathlib;
 - **[TauCeti](https://github.com/FormalFrontier/TauCeti)**, which supplies the
   reusable *algebraic* number theory (see below).
 
@@ -60,8 +62,8 @@ the concrete `K_g` construction and the disproof assembly.  The general results 
 and applied here are:
 
 - effective ideal-count, class-number, and unit-square-index bounds
-  (`TauCeti.NumberField.classNumber_le_bound`, `units_sq_index_le`) and the discriminant
-  comparison `abs_discr_le_of_basis_isIntegral`;
+  (`NumberField.classNumber_le_bound`, `NumberField.units_sq_index_le`) and the discriminant
+  comparison `NumberField.abs_discr_le_of_basis_isIntegral`;
 - the conjugate-transversal ideal family
   (`TauCeti.DedekindDomain.exists_transversal_family`);
 - multiquadratic square-class descent (`TauCeti.Multiquadratic.sqrtTower`,
@@ -123,4 +125,15 @@ Formalized 2026-06-11 (one working day) by an orchestrated ensemble —
 Claude (Anthropic), Aristotle (Harmonic), and Codex (OpenAI) — directed
 from a single Claude Code session.  See `formalization.yaml` for details
 and resource usage.  Migrated onto TauCeti and bumped to Lean v4.31.0-rc2
-/ Mathlib master on 2026-06-17, then to Lean v4.32.2 / Mathlib v4.32.2.
+/ Mathlib master on 2026-06-17, then to Lean v4.32.2 / Mathlib v4.32.2, and to
+Lean v4.37.1 / Mathlib v4.37.1 / TauCeti v4.37.0 on 2026-12-19.
+
+## Lean toolchain
+
+This repository tracks stable Lean releases; the current version is in
+[`lean-toolchain`](lean-toolchain). A bump waits for matching Mathlib and TauCeti release
+tags, and for PrimeNumberTheoremAnd to build on that Mathlib (if it does not yet, the
+fork pin above carries the repairs). It is kept current by an AI agent, see
+[kim-em/toolchain-bumps](https://github.com/kim-em/toolchain-bumps).
+[erdos-unit-distance-comparator](https://github.com/kim-em/erdos-unit-distance-comparator)
+is re-pinned to each bump.
